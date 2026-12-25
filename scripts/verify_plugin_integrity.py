@@ -22,6 +22,7 @@ GRADLE_WRAPPER_PROPS = ROOT / "gradle" / "wrapper" / "gradle-wrapper.properties"
 ZERO_EGRESS_SCRIPT = ROOT / "scripts" / "verify_zero_egress.py"
 
 USTG_FORBIDDEN_RE = re.compile(r"\b(?:zzgl\.|netto|plus\s+vat|excl\.\s+vat|eur\s+net)\b", re.IGNORECASE)
+DEPRECATED_API_RE = re.compile(r"\bReadAction\.(?:run|compute)\s*\(")
 
 EXPECTED_RULES = [
     "BFSG-IMG-ALT", "BFSG-DOC-LANG", "BFSG-DOC-TITLE", "BFSG-VIEWPORT-ZOOM",
@@ -147,8 +148,8 @@ def verify_gradle_config() -> list[str]:
     build_text = BUILD_GRADLE.read_text(encoding="utf-8")
     props_text = GRADLE_PROPS.read_text(encoding="utf-8")
     wrapper_text = GRADLE_WRAPPER_PROPS.read_text(encoding="utf-8")
-    if "pluginVersion=1.0.0" not in props_text:
-        errors.append("gradle.properties must declare pluginVersion=1.0.0")
+    if "pluginVersion=1.0.1" not in props_text:
+        errors.append("gradle.properties must declare pluginVersion=1.0.1")
     if "pluginSinceBuild=242" not in props_text:
         errors.append("gradle.properties must declare pluginSinceBuild=242")
     if "pluginUntilBuild=" in props_text:
@@ -172,6 +173,8 @@ def verify_rules_and_java() -> tuple[dict[str, int], list[str]]:
             if not m or m.group(1) != rel_pkg:
                 errors.append(f"{f.name}: package mismatch (expected {rel_pkg})")
             errors.extend(check_balanced_delimiters(f))
+            if base == SRC_MAIN_JAVA and DEPRECATED_API_RE.search(text):
+                errors.append(f"{f.name}: uses IntelliJ 2026.1+ deprecated ReadAction.run/compute API")
     rule_enum_text = (SRC_MAIN_JAVA / "com/liebreich/bfsg/domain/BfsgRuleId.java").read_text(encoding="utf-8")
     found_rules = re.findall(r'"(BFSG-[A-Z0-9-]+)"', rule_enum_text)
     missing_rules = [r for r in EXPECTED_RULES if r not in found_rules]

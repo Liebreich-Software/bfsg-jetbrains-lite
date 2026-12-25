@@ -31,6 +31,10 @@
     ]]></description>
 
     <change-notes><![CDATA[
+        <h3>1.0.1</h3>
+        <ul>
+            <li>Migrated background project audit and pre-commit file reads off IntelliJ Platform 2026.1+ deprecated <code>ReadAction.run</code>/<code>ReadAction.compute</code> APIs to cancellable <code>ReadAction.nonBlocking(...).expireWith(project).executeSynchronously()</code> and direct VFS reads (0 deprecated API usages across IntelliJ IDEA 2024.2 through 2026.3+).</li>
+        </ul>
         <h3>1.0.0</h3>
         <ul>
             <li>Initial free 0-MoR Lite release across all JetBrains IDEs (<code>since-build 242</code>, no upper bound, zero license gate).</li>

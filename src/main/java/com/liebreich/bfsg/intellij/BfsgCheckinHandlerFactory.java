@@ -1,6 +1,5 @@
 package com.liebreich.bfsg.intellij;
 
-import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.vcs.CheckinProjectPanel;
@@ -89,13 +88,12 @@ public final class BfsgCheckinHandlerFactory extends CheckinHandlerFactory {
                     continue;
                 }
 
-                String content = ReadAction.compute(() -> {
-                    try {
-                        return VfsUtilCore.loadText(vFile);
-                    } catch (IOException ex) {
-                        return null;
-                    }
-                });
+                String content;
+                try {
+                    content = VfsUtilCore.loadText(vFile);
+                } catch (IOException ex) {
+                    continue;
+                }
                 if (content == null || content.isBlank()) {
                     continue;
                 }
