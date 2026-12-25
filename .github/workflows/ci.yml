@@ -35,7 +35,7 @@ jobs:
       - name: Verify Plugin ZIP Contents (No Paid Descriptor)
         run: |
           python3 - <<'PY'
-          import glob, zipfile
+          import glob, io, zipfile, xml.etree.ElementTree as ET
           zips = sorted(glob.glob("build/distributions/*.zip"))
           assert zips, "No distribution zip built"
           zpath = zips[-1]
@@ -45,14 +45,15 @@ jobs:
               assert jars, "No plugin jar inside zip"
               found_xml = False
               for jname in jars:
-                  import io
                   with zipfile.ZipFile(io.BytesIO(zf.read(jname))) as jf:
                       if "META-INF/plugin.xml" in jf.namelist():
-                          xml = jf.read("META-INF/plugin.xml").decode("utf-8")
-                          assert "<product-descriptor" not in xml, "Lite plugin must NEVER include <product-descriptor>"
-                          assert ".lite</id>" in xml, "Expected .lite plugin ID"
+                          xml_txt = jf.read("META-INF/plugin.xml").decode("utf-8")
+                          root = ET.fromstring(xml_txt)
+                          assert root.find("product-descriptor") is None, "Lite plugin must NEVER include <product-descriptor>"
+                          pid = (root.findtext("id") or "").strip()
+                          assert pid.endswith(".lite"), f"Expected .lite plugin ID, got {pid}"
                           found_xml = True
-                          print("Verified META-INF/plugin.xml in", jname)
+                          print("Verified META-INF/plugin.xml in", jname, "id=", pid)
               assert found_xml, "META-INF/plugin.xml not found in built jar"
           PY
 
