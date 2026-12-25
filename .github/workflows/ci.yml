@@ -1,0 +1,64 @@
+name: CI — Build, JUnit 5 & Zero-Egress Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 9.2.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Static Zero-Egress & Structural Integrity Gate
+        run: |
+          python3 scripts/verify_zero_egress.py
+          python3 scripts/verify_plugin_integrity.py
+
+      - name: Run JUnit 5 Suite & Build JetBrains Plugin ZIP
+        run: gradle test buildPlugin --no-daemon --stacktrace
+
+      - name: Verify Plugin ZIP Contents (No Paid Descriptor)
+        run: |
+          python3 - <<'PY'
+          import glob, zipfile
+          zips = sorted(glob.glob("build/distributions/*.zip"))
+          assert zips, "No distribution zip built"
+          zpath = zips[-1]
+          print("Built ZIP:", zpath)
+          with zipfile.ZipFile(zpath) as zf:
+              jars = [n for n in zf.namelist() if n.endswith(".jar")]
+              assert jars, "No plugin jar inside zip"
+              found_xml = False
+              for jname in jars:
+                  import io
+                  with zipfile.ZipFile(io.BytesIO(zf.read(jname))) as jf:
+                      if "META-INF/plugin.xml" in jf.namelist():
+                          xml = jf.read("META-INF/plugin.xml").decode("utf-8")
+                          assert "<product-descriptor" not in xml, "Lite plugin must NEVER include <product-descriptor>"
+                          assert ".lite</id>" in xml, "Expected .lite plugin ID"
+                          found_xml = True
+                          print("Verified META-INF/plugin.xml in", jname)
+              assert found_xml, "META-INF/plugin.xml not found in built jar"
+          PY
+
+      - name: Upload Plugin ZIP Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-distribution-zip
+          path: build/distributions/*.zip
+          if-no-files-found: error

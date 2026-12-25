@@ -1,0 +1,66 @@
+<idea-plugin>
+    <id>com.liebreich.bfsg.lite</id>
+    <name>BFSG &amp; WCAG 2.2 AA Guard Lite</name>
+    <vendor email="support@liebreichsoftware.com" url="https://liebreichsoftware.com">Liebreich Software</vendor>
+
+    <!-- Universal JetBrains IDE compatibility: IntelliJ IDEA, WebStorm, PhpStorm, PyCharm, Rider, GoLand, RubyMine, RustRover -->
+    <depends>com.intellij.modules.platform</depends>
+
+    <!-- FREE 0-MoR Lite Edition: intentionally NO <product-descriptor> -->
+
+    <description><![CDATA[
+        <p><strong>BFSG &amp; WCAG 2.2 AA Guard Lite</strong> is a <strong>100% free, local, zero-egress</strong> static accessibility checker with 1-click quick-fixes (including an instant WCAG 2.2 AA nearest-color contrast solver), pre-commit VCS blocker gate, and HTML/CSV/SHA-256 compliance evidence exports across all JetBrains IDEs — no account or license key required.</p>
+        <h3>100% Physical Zero-Egress</h3>
+        <ul>
+            <li>Runs strictly inside your local JVM with <strong>zero network calls</strong>, zero telemetry, zero external APIs, and zero third-party runtime dependencies.</li>
+            <li>Compatible with IntelliJ IDEA Community &amp; Ultimate, WebStorm, PhpStorm, PyCharm, Rider, GoLand, RubyMine, and RustRover via <code>com.intellij.modules.platform</code> only.</li>
+        </ul>
+        <h3>16 Deterministic WCAG 2.2 AA / EN 301 549 / BFSG Rules</h3>
+        <ul>
+            <li><strong>Images, Document &amp; Landmarks:</strong> <code>BFSG-IMG-ALT</code>, <code>BFSG-DOC-LANG</code> (BCP-47), <code>BFSG-DOC-TITLE</code>, <code>BFSG-HEADING-SKIP</code>, <code>BFSG-IFRAME-TITLE</code>.</li>
+            <li><strong>Keyboard, Forms &amp; Interactive Controls:</strong> <code>BFSG-EMPTY-BUTTON</code>, <code>BFSG-EMPTY-LINK</code>, <code>BFSG-CLICKABLE-DIV</code>, <code>BFSG-POSITIVE-TABINDEX</code>, <code>BFSG-FORM-LABEL</code>, <code>BFSG-ARIA-INVALID-ROLE</code>.</li>
+            <li><strong>Visual, Reflow, Media &amp; WCAG 2.2 Target Size:</strong> <code>BFSG-VIEWPORT-ZOOM</code>, <code>BFSG-AUTOPLAY-MEDIA</code>, <code>BFSG-OUTLINE-NONE</code>, <code>BFSG-LOW-CONTRAST</code> (exact sRGB relative luminance + 1-click nearest AA hex solver), <code>BFSG-TARGET-SIZE</code> (WCAG 2.2 SC 2.5.8 24px minimum).</li>
+        </ul>
+        <h3>Multi-Framework Coverage</h3>
+        <ul>
+            <li>Supports <code>.html</code>, <code>.htm</code>, <code>.jsx</code>, <code>.tsx</code>, <code>.vue</code>, <code>.svelte</code>, <code>.twig</code>, <code>.blade.php</code>, <code>.php</code>, <code>.erb</code>, <code>.njk</code>, <code>.hbs</code>, <code>.ftl</code>, <code>.jsp</code>, and <code>.css</code> — case-aware for custom components and inline <code>bfsg-ignore</code> suppressions.</li>
+            <li><strong>Pre-Commit BFSG Gate &amp; Evidence Pack:</strong> Catches <code>CRITICAL</code> and <code>SERIOUS</code> regressions in the Commit Tool Window and exports HTML, OWASP-safe CSV, and SHA-256 <code>BFSG_JETBRAINS_EVIDENCE_SEAL_V1</code>.</li>
+        </ul>
+        <p><em>Free Lite Edition (zero account or license required). Need team seats or live URL auditing? Try our <a href="https://liebreichsoftware.com/tools/bfsg-accessibility-check/">Free Live BFSG URL Checker</a>, upgrade to <a href="https://plugins.jetbrains.com/plugin/37130-bfsg--wcag-2-2-aa-live-guard">BFSG &amp; WCAG 2.2 AA Live Guard Pro</a>, or book a 250-page BFSG Audit Pack (149 EUR final price per &sect; 19 UStG, no VAT charged) at <a href="https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bfsg-149">liebreichsoftware.com</a>.</em></p>
+        <p><em>Scope notice: Automated static source-code checking for WCAG 2.2 AA / BFSG / EN 301 549. Does not replace manual screen-reader, keyboard, or legal compliance audits.</em></p>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>1.0.0</h3>
+        <ul>
+            <li>Initial free 0-MoR Lite release across all JetBrains IDEs (<code>since-build 242</code>, no upper bound, zero license gate).</li>
+            <li>16 deterministic WCAG 2.2 AA / EN 301 549 / BFSG rules across HTML, JSX/TSX, Vue, Svelte, Twig, Blade, PHP, ERB, Nunjucks, Handlebars, FreeMarker, JSP, and CSS.</li>
+            <li>Instant WCAG 2.2 AA nearest-color contrast solver, 1-click <code>Alt+Enter</code> quick-fixes, pre-commit VCS blocker gate, and HTML/CSV/SHA-256 evidence exporter.</li>
+            <li>Optional 1-click browser links to the Free Live BFSG URL Checker, Pro Plugin (#37130), and BFSG 250-Page Audit Pack (zero automatic network calls).</li>
+        </ul>
+    ]]></change-notes>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <externalAnnotator language=""
+                           implementationClass="com.liebreich.bfsg.intellij.BfsgExternalAnnotator"/>
+
+        <toolWindow id="BFSG Guard Lite"
+                    secondary="true"
+                    anchor="bottom"
+                    icon="/META-INF/pluginIcon.svg"
+                    factoryClass="com.liebreich.bfsg.intellij.BfsgToolWindowFactory"/>
+
+        <checkinHandlerFactory implementation="com.liebreich.bfsg.intellij.BfsgCheckinHandlerFactory"/>
+    </extensions>
+
+    <actions>
+        <action id="com.liebreich.bfsg.lite.ProjectAuditAction"
+                class="com.liebreich.bfsg.intellij.BfsgProjectAuditAction"
+                text="BFSG Guard Lite: Run WCAG 2.2 AA Project Audit &amp; Export Evidence"
+                description="Scan UI templates and stylesheets locally with zero egress and export HTML, OWASP-safe CSV, and SHA-256 compliance evidence."
+                icon="/META-INF/pluginIcon.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
