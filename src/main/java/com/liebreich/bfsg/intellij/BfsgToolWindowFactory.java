@@ -17,6 +17,7 @@ import com.liebreich.bfsg.domain.BfsgFinding;
 import com.liebreich.bfsg.domain.BfsgSeverity;
 import org.jetbrains.annotations.NotNull;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -34,6 +35,11 @@ import java.util.List;
  * 1-click evidence export and double-click navigation to exact {@code file:line:col}.
  */
 public final class BfsgToolWindowFactory implements ToolWindowFactory, DumbAware {
+
+    public static final String BFSG_AUDIT_149_URL =
+            "https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bfsg-149&src=jb-bfsg-lite";
+    public static final String QUICK_FIX_39_URL =
+            "https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=quick-fix-39&src=jb-bfsg-lite";
 
     private static final String[] COLUMNS = {
             "Severity",
@@ -64,9 +70,7 @@ public final class BfsgToolWindowFactory implements ToolWindowFactory, DumbAware
                 "https://plugins.jetbrains.com/plugin/37130-bfsg--wcag-2-2-aa-live-guard"
         ));
         JButton auditPackButton = new JButton("250-Page BFSG Audit (149 EUR)");
-        auditPackButton.addActionListener(e -> BrowserUtil.browse(
-                "https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bfsg-149&src=jb-bfsg-lite"
-        ));
+        auditPackButton.addActionListener(e -> BrowserUtil.browse(BFSG_AUDIT_149_URL));
         buttonBar.add(runAuditButton);
         buttonBar.add(liveUrlButton);
         buttonBar.add(proButton);
@@ -106,8 +110,46 @@ public final class BfsgToolWindowFactory implements ToolWindowFactory, DumbAware
             }
         });
 
+        JPanel findingBridgeBar = new JPanel(new BorderLayout(8, 0));
+        findingBridgeBar.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+        JLabel findingBridgeLabel = new JLabel(
+                "BFSG / WCAG 2.2 AA findings detected. Optional click-only checks (zero automatic network calls):"
+        );
+        JPanel findingBridgeBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        JButton bfsgAuditBtn = new JButton("BFSG-Audit (€149)");
+        bfsgAuditBtn.setToolTipText(
+                "Optional 250-page BFSG / WCAG 2.2 AA audit pack (€149 — Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG.)"
+        );
+        JButton quickFixBtn = new JButton("Quick-Fix Check (€39)");
+        quickFixBtn.setToolTipText(
+                "Optional targeted quick-fix check (€39 — Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG.)"
+        );
+        bfsgAuditBtn.addActionListener(e -> BrowserUtil.browse(BFSG_AUDIT_149_URL));
+        quickFixBtn.addActionListener(e -> BrowserUtil.browse(QUICK_FIX_39_URL));
+        findingBridgeBtns.add(quickFixBtn);
+        findingBridgeBtns.add(bfsgAuditBtn);
+        findingBridgeBar.add(findingBridgeLabel, BorderLayout.CENTER);
+        findingBridgeBar.add(findingBridgeBtns, BorderLayout.EAST);
+        findingBridgeBar.setVisible(false);
+
+        table.getSelectionModel().addListSelectionListener(ev -> {
+            if (ev.getValueIsAdjusting()) {
+                return;
+            }
+            int viewRow = table.getSelectedRow();
+            if (viewRow < 0) {
+                return;
+            }
+            int modelRow = table.convertRowIndexToModel(viewRow);
+            if (modelRow >= 0 && modelRow < displayedFindings.size()) {
+                BfsgFinding sel = displayedFindings.get(modelRow);
+                findingBridgeLabel.setText("Selected [" + sel.ruleCode() + "] — optional click-only checks (0 automatic network calls):");
+            }
+        });
+
         root.add(topBar, BorderLayout.NORTH);
         root.add(new JBScrollPane(table), BorderLayout.CENTER);
+        root.add(findingBridgeBar, BorderLayout.SOUTH);
 
         Runnable render = () -> {
             BfsgAuditService.AuditSnapshot snap = BfsgAuditService.getInstance(project).getLatestSnapshot();
@@ -131,6 +173,7 @@ public final class BfsgToolWindowFactory implements ToolWindowFactory, DumbAware
             }
 
             if (snap.generatedAtIso().isEmpty()) {
+                findingBridgeBar.setVisible(false);
                 statusLabel.setText("BFSG & WCAG 2.2 AA Guard Lite (Free · 100% Local Zero-Egress) | Ready.");
             } else {
                 String shortSeal = snap.sealSha256().length() >= 12
@@ -140,6 +183,14 @@ public final class BfsgToolWindowFactory implements ToolWindowFactory, DumbAware
                         + " | Findings: " + snap.findings().size()
                         + " (Critical: " + critical + ", Serious: " + serious + ", Moderate: " + moderate + ")"
                         + " | Seal SHA-256: " + shortSeal + "...");
+                if (!snap.findings().isEmpty()) {
+                    findingBridgeLabel.setText("Found " + snap.findings().size()
+                            + " BFSG / WCAG finding(s) (Critical: " + critical + ", Serious: " + serious
+                            + "). Optional click-only checks (0 automatic network calls):");
+                    findingBridgeBar.setVisible(true);
+                } else {
+                    findingBridgeBar.setVisible(false);
+                }
             }
         };
 

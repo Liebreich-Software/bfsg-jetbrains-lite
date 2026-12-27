@@ -26,11 +26,15 @@
             <li>Supports <code>.html</code>, <code>.htm</code>, <code>.jsx</code>, <code>.tsx</code>, <code>.vue</code>, <code>.svelte</code>, <code>.twig</code>, <code>.blade.php</code>, <code>.php</code>, <code>.erb</code>, <code>.njk</code>, <code>.hbs</code>, <code>.ftl</code>, <code>.jsp</code>, and <code>.css</code> — case-aware for custom components and inline <code>bfsg-ignore</code> suppressions.</li>
             <li><strong>Pre-Commit BFSG Gate &amp; Evidence Pack:</strong> Catches <code>CRITICAL</code> and <code>SERIOUS</code> regressions in the Commit Tool Window and exports HTML, OWASP-safe CSV, and SHA-256 <code>BFSG_JETBRAINS_EVIDENCE_SEAL_V1</code>.</li>
         </ul>
-        <p><em>Free Lite Edition (zero account or license required). Need team seats or live URL auditing? Try our <a href="https://liebreichsoftware.com/tools/bfsg-accessibility-check/">Free Live BFSG URL Checker</a>, upgrade to <a href="https://plugins.jetbrains.com/plugin/37130-bfsg--wcag-2-2-aa-live-guard">BFSG &amp; WCAG 2.2 AA Live Guard Pro</a>, or book a 250-page BFSG Audit Pack (149 EUR final price per &sect; 19 UStG, no VAT charged) at <a href="https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bfsg-149">liebreichsoftware.com</a>.</em></p>
+        <p><em>Free Lite Edition (zero account or license required). Need team seats or live URL auditing? Try our <a href="https://liebreichsoftware.com/tools/bfsg-accessibility-check/">Free Live BFSG URL Checker</a>, upgrade to <a href="https://plugins.jetbrains.com/plugin/37130-bfsg--wcag-2-2-aa-live-guard">BFSG &amp; WCAG 2.2 AA Live Guard Pro</a>, or book an optional <a href="https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=quick-fix-39&amp;src=jb-bfsg-lite">Quick-Fix Check (&euro;39)</a> or <a href="https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bfsg-149&amp;src=jb-bfsg-lite">250-page BFSG Audit Pack (&euro;149)</a> (Steuerbefreiung f&uuml;r Kleinunternehmer gem&auml;&szlig; &sect; 19 UStG.).</em></p>
         <p><em>Scope notice: Automated static source-code checking for WCAG 2.2 AA / BFSG / EN 301 549. Does not replace manual screen-reader, keyboard, or legal compliance audits.</em></p>
     ]]></description>
 
     <change-notes><![CDATA[
+        <h3>1.0.2</h3>
+        <ul>
+            <li><strong>Contextual Finding Actions (Click-Only, Zero Auto-Egress):</strong> When WCAG 2.2 AA / BFSG findings are detected, the tool window displays optional click-only shortcuts to the <em>Quick-Fix Check (&euro;39, Steuerbefreiung f&uuml;r Kleinunternehmer gem&auml;&szlig; &sect; 19 UStG.)</em> and <em>BFSG-Audit (&euro;149, Steuerbefreiung f&uuml;r Kleinunternehmer gem&auml;&szlig; &sect; 19 UStG.)</em> with <code>jb-bfsg-lite</code> attribution. Clean scans stay uncluttered with zero automatic network calls.</li>
+        </ul>
         <h3>1.0.1</h3>
         <ul>
             <li>Migrated background project audit and pre-commit file reads off IntelliJ Platform 2026.1+ deprecated <code>ReadAction.run</code>/<code>ReadAction.compute</code> APIs to cancellable <code>ReadAction.nonBlocking(...).expireWith(project).executeSynchronously()</code> and direct VFS reads (0 deprecated API usages across IntelliJ IDEA 2024.2 through 2026.3+).</li>
