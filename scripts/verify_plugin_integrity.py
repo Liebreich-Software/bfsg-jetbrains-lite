@@ -148,8 +148,8 @@ def verify_gradle_config() -> list[str]:
     build_text = BUILD_GRADLE.read_text(encoding="utf-8")
     props_text = GRADLE_PROPS.read_text(encoding="utf-8")
     wrapper_text = GRADLE_WRAPPER_PROPS.read_text(encoding="utf-8")
-    if "pluginVersion=1.0.1" not in props_text:
-        errors.append("gradle.properties must declare pluginVersion=1.0.1")
+    if "pluginVersion=1.0.2" not in props_text:
+        errors.append("gradle.properties must declare pluginVersion=1.0.2")
     if "pluginSinceBuild=242" not in props_text:
         errors.append("gradle.properties must declare pluginSinceBuild=242")
     if "pluginUntilBuild=" in props_text:
