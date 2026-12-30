@@ -30,7 +30,7 @@
 ## Live URL Check & Upgrade
 - **Free Live BFSG URL Checker:** [liebreichsoftware.com/tools/bfsg-accessibility-check/](https://liebreichsoftware.com/tools/bfsg-accessibility-check/)
 - **Team & Enterprise IDE Seats:** [BFSG & WCAG 2.2 AA Live Guard Pro on JetBrains Marketplace (#37130)](https://plugins.jetbrains.com/plugin/37130-bfsg--wcag-2-2-aa-live-guard)
-- **Full JetBrains Plugin Hub (7/7 Plugins):** [liebreichsoftware.com/apps/jetbrains/](https://liebreichsoftware.com/apps/jetbrains/)
+- **Full JetBrains Plugin Hub (8/8 Plugins):** [liebreichsoftware.com/apps/jetbrains/](https://liebreichsoftware.com/apps/jetbrains/)
 - **250-Page BFSG Audit Pack:** 149 EUR Endpreis gemäß § 19 UStG (keine Umsatzsteuer ausgewiesen) at [liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bfsg-149](https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bfsg-149)
 
 ## Build & Verify
